@@ -60,7 +60,7 @@ The Microsoft Hyper-V As Built Report supports the following versions;
 - Azure Local (formerly Azure Stack HCI)
 
 > [!NOTE]
-> Version 0.2.1 is an early development release and has only been tested against a few clusters.
+> Version 0.3.0 is an early development release and has only been tested against a few clusters.
 
 ### PowerShell
 This report is compatible with the following PowerShell versions;
@@ -94,6 +94,7 @@ No additional modules are needed on the reporting machine. All data is collected
 - Use the **FQDN** of the cluster or host as target. IP addresses are rejected because Kerberos needs a DNS name, and node FQDNs are built from the cluster DNS domain.
 - The report opens a session to the target and one session to every cluster node (no CredSSP, no double hop).
 - Authentication, SSL and port are configurable under `Options`.
+- With `-UseInteractiveAuth` instead of `-Credential`, the sessions use the account of the current session (Kerberos), so no password is needed.
 
 ### <img src="https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/section-icons/required-privileges.svg" alt="" width="20" height="20" align="top"> Required Privileges
 A member of the local Administrators group on every documented host. Several Hyper-V, Failover Clustering and Storage cmdlets do not return complete data with fewer rights. For failover clusters the account also needs read access to the cluster (Full Access is not required for `Get-*` cmdlets).
@@ -241,6 +242,7 @@ The table below outlines the default and maximum InfoLevel settings for each sec
 | Networking    |        1        |        2        |
 | StorageS2D    |        1        |        2        |
 | Storage3Tier  |        1        |        2        |
+| StorageSMB    |        1        |        2        |
 | Consistency   |        1        |        2        |
 | VirtualMachines |      0        |        2        |
 
@@ -289,6 +291,10 @@ The **Healthcheck** schema is used to toggle health checks on or off.
 | Storage3Tier.PathRedundancy     | true / false | true    | Highlights shared disks with fewer than two paths and hosts with shared disks but without Multipath I/O | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Warning state |
 | Storage3Tier.IscsiSession       | true / false | true    | Highlights iSCSI sessions that are not connected (critical) or not persistent (warning) | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Critical state ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Warning state |
 | Storage3Tier.ClusterDiskState   | true / false | true    | Highlights cluster disks that failed (critical) or are not online (warning)  | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Critical state ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Warning state |
+| StorageSMB.ContinuousAvailability | true / false | true | Highlights SMB shares with virtual machines that are not continuously available | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Warning state |
+| StorageSMB.Dialect              | true / false | true    | Highlights SMB shares connected with a dialect below SMB 3.0                 | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Critical state |
+| StorageSMB.Multichannel         | true / false | true    | Highlights hosts with SMB Multichannel disabled and file servers reached over fewer than two channels | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Warning state |
+| StorageSMB.SmbDirect            | true / false | true    | Highlights hosts with RDMA enabled that use no RDMA channel to the file server | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Warning state |
 | Consistency.OperatingSystem     | true / false | true    | Highlights nodes whose edition, build or installation type differs           | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Warning state |
 | Consistency.Hotfix              | true / false | true    | Highlights nodes on which hotfixes of the other nodes are missing            | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Warning state |
 | Consistency.Hardware            | true / false | true    | Highlights nodes whose manufacturer, model, BIOS, processor or memory differs | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Warning state |
@@ -311,6 +317,9 @@ PS C:\> New-AsBuiltReport -Report Microsoft.HyperV -Target 'cluster01.example.co
 
 # Document a standalone Hyper-V host and a cluster in one report
 PS C:\> New-AsBuiltReport -Report Microsoft.HyperV -Target 'hv01.example.com','cluster01.example.com' -Credential $Credential -Format Html -OutputFolderPath 'C:\Reports'
+
+# Use the account of the current session (Kerberos) instead of a credential
+PS C:\> New-AsBuiltReport -Report Microsoft.HyperV -Target 'cluster01.example.com' -UseInteractiveAuth -Format Html -OutputFolderPath 'C:\Reports'
 ```
 
 ## Report Structure
@@ -326,7 +335,5 @@ The report follows the PScribo conventions used across AsBuiltReport modules, so
 
 ## Roadmap
 
-| Area | Planned content |
-|---|---|
-| Storage: SMB | SMB shares used by Hyper-V, SMB Multichannel and SMB Direct |
+All planned sections are implemented. Ideas and requests are welcome as GitHub issues.
 

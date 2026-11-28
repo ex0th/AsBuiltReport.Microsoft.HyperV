@@ -135,7 +135,7 @@
                     }
                     if ($CauState.HasSelfUpdatingRole) {
                         $InObj[$LocalizedData.RoleName] = & $FormatSetting 'ResourceGroupName'
-                        $InObj[$LocalizedData.RoleStatus] = & $FormatSetting 'Status'
+                        $InObj[$LocalizedData.RoleStatus] = ConvertTo-HvDisplayValue $Settings['Status'] -Label
                         $InObj[$LocalizedData.Schedule] = $Schedule
                         $InObj[$LocalizedData.StartDate] = & $FormatDate $Settings['StartDate']
                         $InObj[$LocalizedData.MaxFailedNodes] = & $FormatSetting 'MaxFailedNodes'
@@ -143,7 +143,7 @@
                         $InObj[$LocalizedData.RequireAllNodesOnline] = & $FormatSetting 'RequireAllNodesOnline'
                         $InObj[$LocalizedData.Plugin] = & $FormatSetting 'CauPluginName'
                         if ($InfoLevel.Cluster -ge 2) {
-                            $InObj[$LocalizedData.FailbackMode] = & $FormatSetting 'FailbackMode'
+                            $InObj[$LocalizedData.FailbackMode] = ConvertTo-HvDisplayValue $Settings['FailbackMode'] -Label
                             $InObj[$LocalizedData.RebootTimeout] = & $FormatSetting 'RebootTimeoutMinutes'
                             $InObj[$LocalizedData.PreUpdateScript] = & $FormatSetting 'PreUpdateScript'
                             $InObj[$LocalizedData.PostUpdateScript] = & $FormatSetting 'PostUpdateScript'
@@ -168,7 +168,7 @@
                     $NodeObj = @(foreach ($NodeResult in @($CauData.LastRun.Nodes | Sort-Object -Property Node)) {
                             [PSCustomObject][ordered]@{
                                 $LocalizedData.Node = $NodeResult.Node
-                                $LocalizedData.NodeStatus = ConvertTo-HvDisplayValue $NodeResult.Status
+                                $LocalizedData.NodeStatus = ConvertTo-HvDisplayValue $NodeResult.Status -Label
                                 $LocalizedData.UpdateCount = ConvertTo-HvDisplayValue $NodeResult.UpdateCount
                             }
                         })

@@ -154,7 +154,7 @@
                         $InObj = [ordered]@{
                             $LocalizedData.VmName = $VM.Name
                             $LocalizedData.HostName = $VM.HostName
-                            $LocalizedData.State = ConvertTo-HvDisplayValue $VM.State
+                            $LocalizedData.State = ConvertTo-HvDisplayValue $VM.State -Label
                             $LocalizedData.Version = '{0} / {1}' -f $VM.Generation, $VM.Version
                             $LocalizedData.Processors = $VM.ProcessorCount
                             $LocalizedData.Memory = & $FormatMemory $VM
@@ -232,7 +232,7 @@
                                     $DetailObj = [PSCustomObject][ordered]@{
                                         $LocalizedData.VmName = $VM.Name
                                         $LocalizedData.HostName = $VM.HostName
-                                        $LocalizedData.State = ConvertTo-HvDisplayValue $VM.State
+                                        $LocalizedData.State = ConvertTo-HvDisplayValue $VM.State -Label
                                         $LocalizedData.Generation = ConvertTo-HvDisplayValue $VM.Generation
                                         $LocalizedData.ConfigurationVersion = ConvertTo-HvDisplayValue $VM.Version
                                         $LocalizedData.Path = ConvertTo-HvDisplayValue $VM.Path
@@ -244,11 +244,11 @@
                                                 ConvertTo-HvDisplayValue $false
                                             })
                                         $LocalizedData.AssignedMemory = ConvertTo-HvSize $VM.MemoryAssigned
-                                        $LocalizedData.CheckpointType = ConvertTo-HvDisplayValue $VM.CheckpointType
+                                        $LocalizedData.CheckpointType = ConvertTo-HvDisplayValue $VM.CheckpointType -Label
                                         $LocalizedData.Checkpoints = $VM.CheckpointCount
-                                        $LocalizedData.StartAction = ConvertTo-HvDisplayValue $VM.AutomaticStartAction
-                                        $LocalizedData.StopAction = ConvertTo-HvDisplayValue $VM.AutomaticStopAction
-                                        $LocalizedData.SecureBoot = $(if ($VM.SecureBoot) { ConvertTo-HvDisplayValue $VM.SecureBoot } else { '--' })
+                                        $LocalizedData.StartAction = ConvertTo-HvDisplayValue $VM.AutomaticStartAction -Label
+                                        $LocalizedData.StopAction = ConvertTo-HvDisplayValue $VM.AutomaticStopAction -Label
+                                        $LocalizedData.SecureBoot = $(if ($VM.SecureBoot) { ConvertTo-HvDisplayValue $VM.SecureBoot -Label } else { '--' })
                                         $LocalizedData.Tpm = $(if ($VM.TpmEnabled) { ConvertTo-HvDisplayValue ($VM.TpmEnabled -eq 'True') } else { '--' })
                                         $LocalizedData.Replication = $(if ($VM.ReplicationMode) { ConvertTo-HvDisplayValue $VM.ReplicationMode } else { $LocalizedData.ValueNone })
                                         $LocalizedData.Clustered = ConvertTo-HvDisplayValue ($VM.IsClustered -eq 'True')
@@ -267,7 +267,7 @@
                                             [PSCustomObject][ordered]@{
                                                 $LocalizedData.Controller = $Disk.Controller
                                                 $LocalizedData.Path = ConvertTo-HvDisplayValue $Disk.Path
-                                                $LocalizedData.VhdType = ConvertTo-HvDisplayValue (@($Disk.VhdFormat, $Disk.VhdType) | Where-Object { $_ })
+                                                $LocalizedData.VhdType = ConvertTo-HvDisplayValue -Label (@($Disk.VhdFormat, $Disk.VhdType) | Where-Object { $_ })
                                                 $LocalizedData.Size = ConvertTo-HvSize $Disk.Size
                                                 $LocalizedData.FileSize = ConvertTo-HvSize $Disk.FileSize
                                             }

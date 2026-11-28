@@ -27,6 +27,7 @@
         "Networking": 1,
         "StorageS2D": 1,
         "Storage3Tier": 1,
+        "StorageSMB": 1,
         "Consistency": 1,
         "VirtualMachines": 0
     },
@@ -84,6 +85,12 @@
             "PathRedundancy": true,
             "IscsiSession": true,
             "ClusterDiskState": true
+        },
+        "StorageSMB": {
+            "ContinuousAvailability": true,
+            "Dialect": true,
+            "Multichannel": true,
+            "SmbDirect": true
         },
         "Consistency": {
             "OperatingSystem": true,

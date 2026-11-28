@@ -85,7 +85,7 @@
                             $LocalizedData.VolumeName = $Volume.Name
                             $LocalizedData.Path = ConvertTo-HvDisplayValue $Volume.Path
                             $LocalizedData.OwnerNode = ConvertTo-HvDisplayValue $Volume.OwnerNode
-                            $LocalizedData.State = ConvertTo-HvDisplayValue $Volume.State
+                            $LocalizedData.State = ConvertTo-HvDisplayValue $Volume.State -Label
                             $LocalizedData.IoMode = $(if ($CsvState.IoModeKey -eq 'Redirected') {
                                     $IoLabel -f ($CsvState.RedirectedNodes -join ', ')
                                 } else {
@@ -110,9 +110,9 @@
                             [PSCustomObject][ordered]@{
                                 $LocalizedData.VolumeName = $State.Name
                                 $LocalizedData.Node = $State.Node
-                                $LocalizedData.StateInfo = ConvertTo-HvDisplayValue $State.StateInfo
-                                $LocalizedData.FileSystemReason = ConvertTo-HvDisplayValue $State.FileSystemRedirectedIOReason
-                                $LocalizedData.BlockReason = ConvertTo-HvDisplayValue $State.BlockRedirectedIOReason
+                                $LocalizedData.StateInfo = ConvertTo-HvDisplayValue $State.StateInfo -Label
+                                $LocalizedData.FileSystemReason = ConvertTo-HvDisplayValue $State.FileSystemRedirectedIOReason -Label
+                                $LocalizedData.BlockReason = ConvertTo-HvDisplayValue $State.BlockRedirectedIOReason -Label
                             }
                         })
                 }

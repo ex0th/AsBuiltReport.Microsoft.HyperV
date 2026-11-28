@@ -89,7 +89,7 @@
                     $InObj = [ordered]@{
                         $LocalizedData.NetworkName = $Network.Name
                         $LocalizedData.Role = $(if ($RoleLabel) { $RoleLabel } else { ConvertTo-HvDisplayValue $Network.Role })
-                        $LocalizedData.State = $Network.State
+                        $LocalizedData.State = ConvertTo-HvDisplayValue $Network.State -Label
                         $LocalizedData.Subnets = ConvertTo-HvDisplayValue $Network.Subnets
                         $LocalizedData.LiveMigration = ConvertTo-HvDisplayValue $Evaluated.AllowedForMigration
                     }
@@ -110,7 +110,7 @@
                             $LocalizedData.Network = $Interface.Network
                             $LocalizedData.Adapter = ConvertTo-HvDisplayValue $Interface.Adapter
                             $LocalizedData.Address = ConvertTo-HvDisplayValue $Interface.Address
-                            $LocalizedData.State = $Interface.State
+                            $LocalizedData.State = ConvertTo-HvDisplayValue $Interface.State -Label
                         }
                         if ($InfoLevel.Cluster -ge 2) {
                             $InObj[$LocalizedData.Dhcp] = ConvertTo-HvDisplayValue $Interface.DhcpEnabled
@@ -121,7 +121,10 @@
 
                 #region Health checks
                 $NetworksNotUp = @($NetworkObj | Where-Object { $NetworkSeverity[$_.$($LocalizedData.NetworkName)] -ne 'Ok' })
-                $InterfacesNotUp = @($InterfaceObj | Where-Object { $_.$($LocalizedData.State) -ne 'Up' })
+                # The state column shows the translated value, so compare with the translated states.
+                $StateUp = ConvertTo-HvDisplayValue 'Up' -Label
+                $StateFailed = ConvertTo-HvDisplayValue 'Failed' -Label
+                $InterfacesNotUp = @($InterfaceObj | Where-Object { $_.$($LocalizedData.State) -ne $StateUp })
                 $ShowStateCheck = ($Healthcheck.Cluster.NetworkState -and ($NetworksNotUp.Count -gt 0 -or $InterfacesNotUp.Count -gt 0))
                 $ShowRedundancyCheck = ($Healthcheck.Cluster.NetworkRedundancy -and $NetworkState.Findings -contains 'SingleClusterNetwork')
                 if ($Healthcheck.Cluster.NetworkState) {
@@ -129,8 +132,8 @@
                         Set-Style -Style Critical -Property $LocalizedData.State
                     $NetworkObj | Where-Object { $NetworkSeverity[$_.$($LocalizedData.NetworkName)] -eq 'Warning' } |
                         Set-Style -Style Warning -Property $LocalizedData.State
-                    $InterfaceObj | Where-Object { $_.$($LocalizedData.State) -eq 'Failed' } | Set-Style -Style Critical -Property $LocalizedData.State
-                    $InterfaceObj | Where-Object { @('Up', 'Failed') -notcontains $_.$($LocalizedData.State) } |
+                    $InterfaceObj | Where-Object { $_.$($LocalizedData.State) -eq $StateFailed } | Set-Style -Style Critical -Property $LocalizedData.State
+                    $InterfaceObj | Where-Object { @($StateUp, $StateFailed) -notcontains $_.$($LocalizedData.State) } |
                         Set-Style -Style Warning -Property $LocalizedData.State
                 }
                 if ($ShowRedundancyCheck) {

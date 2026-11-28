@@ -282,7 +282,7 @@
                                 $LocalizedData.AdapterName = $Adapter.Name
                                 $LocalizedData.SwitchName = ConvertTo-HvDisplayValue $Adapter.SwitchName
                                 $LocalizedData.LinkSpeed = ConvertTo-HvDisplayValue $Adapter.LinkSpeed
-                                $LocalizedData.Status = ConvertTo-HvDisplayValue $Adapter.Status
+                                $LocalizedData.Status = ConvertTo-HvDisplayValue $Adapter.Status -Label
                                 $LocalizedData.Rdma = & $FormatRdma $Adapter
                                 $LocalizedData.RdmaType = $(if ($TypeLabel) { $TypeLabel } else { ConvertTo-HvDisplayValue $Adapter.RdmaType })
                                 $LocalizedData.JumboPacket = ConvertTo-HvDisplayValue $Adapter.JumboPacket

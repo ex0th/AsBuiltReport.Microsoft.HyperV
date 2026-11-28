@@ -200,7 +200,7 @@
                                 $LocalizedData.HostName = $HostItem.NodeName
                                 $LocalizedData.Wwnn = ConvertTo-HvDisplayValue $Port.NodeAddress
                                 $LocalizedData.Wwpn = ConvertTo-HvDisplayValue $Port.PortAddress
-                                $LocalizedData.Status = ConvertTo-HvDisplayValue $Port.OperationalStatus
+                                $LocalizedData.Status = ConvertTo-HvDisplayValue $Port.OperationalStatus -Label
                             }
                         }
                     })
@@ -242,7 +242,7 @@
                             $LocalizedData.ResourceName = $Disk.Name
                             $LocalizedData.OwnerGroup = ConvertTo-HvDisplayValue $Disk.OwnerGroup
                             $LocalizedData.OwnerNode = ConvertTo-HvDisplayValue $Disk.OwnerNode
-                            $LocalizedData.State = ConvertTo-HvDisplayValue $Disk.State
+                            $LocalizedData.State = ConvertTo-HvDisplayValue $Disk.State -Label
                             $LocalizedData.Csv = ConvertTo-HvDisplayValue ($Disk.IsCsv -eq 'True')
                         }
                     })

@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ##### This project is community maintained and has no sponsorship from Microsoft, its employees or any of its affiliates.
 
+## [0.3.0] - 2026-11-28
+
+### Added
+
+- SMB storage section for Hyper-V over SMB (topology `SMB`): shares that hold virtual machines, virtual disks or the default paths with dialect, continuous availability, encryption and signing of the connection; SMB client configuration, SMB Multichannel connections and constraints; SMB client network interfaces for SMB Direct. InfoLevel 2 adds link speeds and SMB bandwidth limits. New InfoLevel key `StorageSMB` and health checks `StorageSMB.ContinuousAvailability`, `StorageSMB.Dialect`, `StorageSMB.Multichannel` and `StorageSMB.SmbDirect`
+- `New-AsBuiltReport -UseInteractiveAuth` is supported: the sessions use the account of the current session (Kerberos) instead of a credential
+
+### Fixed
+
+- Status and setting values reported by Windows (for example `Healthy`, `Up`, `NotInitiated`, `Running`, `Mirror`, `Minor failure`, `FileSystemRedirected`) are translated in non-English reports; English reports show the values unchanged
+
 ## [0.2.1] - 2026-11-25
 
 ### Fixed

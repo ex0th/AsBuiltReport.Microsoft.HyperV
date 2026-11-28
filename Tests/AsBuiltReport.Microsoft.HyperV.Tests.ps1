@@ -30,6 +30,15 @@ Describe 'AsBuiltReport.Microsoft.HyperV' {
             $commands.Name | Should -Contain 'Invoke-AsBuiltReport.Microsoft.HyperV'
         }
 
+        It 'accepts the parameters New-AsBuiltReport passes' {
+            # New-AsBuiltReport passes -Credential or -UseInteractiveAuth (current account, no password).
+            $Parameters = (Get-Command -Name 'Invoke-AsBuiltReport.Microsoft.HyperV').Parameters
+            $Parameters.Keys | Should -Contain 'Target'
+            $Parameters.Keys | Should -Contain 'Credential'
+            $Parameters.Keys | Should -Contain 'UseInteractiveAuth'
+            $Parameters['UseInteractiveAuth'].ParameterType | Should -Be ([System.Management.Automation.SwitchParameter])
+        }
+
     }
 
     Context 'Report Configuration' {

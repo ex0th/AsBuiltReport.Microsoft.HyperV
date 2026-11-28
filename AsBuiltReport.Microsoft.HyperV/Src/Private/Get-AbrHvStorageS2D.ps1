@@ -163,7 +163,7 @@
                 $ConfigObj = $null
                 if ($S2DData.S2D) {
                     $ConfigHash = [ordered]@{
-                        $LocalizedData.S2DState = ConvertTo-HvDisplayValue $S2DData.S2D.State
+                        $LocalizedData.S2DState = ConvertTo-HvDisplayValue $S2DData.S2D.State -Label
                     }
                     if ($NoCache) {
                         $ConfigHash[$LocalizedData.CacheState] = $LocalizedData.ValueNoCache
@@ -188,14 +188,14 @@
                             -PhysicalDisk @($Pool.PhysicalDisks) -NodeCount $NodeCount
                         $PoolHash = [ordered]@{
                             $LocalizedData.PoolName = $Pool.Name
-                            $LocalizedData.HealthStatus = ConvertTo-HvDisplayValue $Pool.HealthStatus
-                            $LocalizedData.OperationalStatus = ConvertTo-HvDisplayValue $Pool.OperationalStatus
+                            $LocalizedData.HealthStatus = ConvertTo-HvDisplayValue $Pool.HealthStatus -Label
+                            $LocalizedData.OperationalStatus = ConvertTo-HvDisplayValue $Pool.OperationalStatus -Label
                             $LocalizedData.Size = ConvertTo-HvSize $Pool.Size
                             $LocalizedData.Allocated = '{0} ({1})' -f (ConvertTo-HvSize $Pool.AllocatedSize), (ConvertTo-HvPercent $Reserve.AllocatedPercent)
                             $LocalizedData.Free = ConvertTo-HvSize $Reserve.FreeBytes
                             $LocalizedData.RecommendedReserve = ConvertTo-HvSize $Reserve.ReserveBytes
-                            $LocalizedData.ResiliencyDefault = ConvertTo-HvDisplayValue $Pool.ResiliencyDefault
-                            $LocalizedData.FaultDomainAwareness = ConvertTo-HvDisplayValue $Pool.FaultDomainAwareness
+                            $LocalizedData.ResiliencyDefault = ConvertTo-HvDisplayValue $Pool.ResiliencyDefault -Label
+                            $LocalizedData.FaultDomainAwareness = ConvertTo-HvDisplayValue $Pool.FaultDomainAwareness -Label
                         }
                         if ($InfoLevel.StorageS2D -ge 2) {
                             $PoolHash[$LocalizedData.Version] = ConvertTo-HvDisplayValue $Pool.Version
@@ -233,9 +233,9 @@
                                 $LocalizedData.Model = ConvertTo-HvDisplayValue $Disk.Model
                                 $LocalizedData.MediaType = ConvertTo-HvDisplayValue $Disk.MediaType
                                 $LocalizedData.Size = ConvertTo-HvSize $Disk.Size
-                                $LocalizedData.Usage = ConvertTo-HvDisplayValue $Disk.Usage
+                                $LocalizedData.Usage = ConvertTo-HvDisplayValue $Disk.Usage -Label
                                 $LocalizedData.Firmware = ConvertTo-HvDisplayValue $Disk.FirmwareVersion
-                                $LocalizedData.HealthStatus = ConvertTo-HvDisplayValue $Disk.HealthStatus
+                                $LocalizedData.HealthStatus = ConvertTo-HvDisplayValue $Disk.HealthStatus -Label
                             }
                         })
                 }
@@ -256,13 +256,13 @@
                             $LocalizedData.Footprint = ConvertTo-HvSize $VirtualDisk.FootprintOnPool
                             # Volumes created with storage tiers store the provisioning type on the tiers.
                             $LocalizedData.Provisioning = $(if ($VirtualDisk.ProvisioningType) {
-                                    ConvertTo-HvDisplayValue $VirtualDisk.ProvisioningType
+                                    ConvertTo-HvDisplayValue $VirtualDisk.ProvisioningType -Label
                                 } else {
-                                    ConvertTo-HvDisplayValue @($VirtualDisk.Tiers | Where-Object { $_ -and $_.ProvisioningType } |
+                                    ConvertTo-HvDisplayValue -Label @($VirtualDisk.Tiers | Where-Object { $_ -and $_.ProvisioningType } |
                                             ForEach-Object { $_.ProvisioningType } | Select-Object -Unique)
                                 })
-                            $LocalizedData.HealthStatus = ConvertTo-HvDisplayValue $VirtualDisk.HealthStatus
-                            $LocalizedData.OperationalStatus = ConvertTo-HvDisplayValue $VirtualDisk.OperationalStatus
+                            $LocalizedData.HealthStatus = ConvertTo-HvDisplayValue $VirtualDisk.HealthStatus -Label
+                            $LocalizedData.OperationalStatus = ConvertTo-HvDisplayValue $VirtualDisk.OperationalStatus -Label
                         }
                     })
 
@@ -295,7 +295,7 @@
                 $JobObj = @(foreach ($Job in $Jobs) {
                         [PSCustomObject][ordered]@{
                             $LocalizedData.JobName = $Job.Name
-                            $LocalizedData.JobState = ConvertTo-HvDisplayValue $Job.JobState
+                            $LocalizedData.JobState = ConvertTo-HvDisplayValue $Job.JobState -Label
                             $LocalizedData.PercentComplete = ConvertTo-HvPercent $Job.PercentComplete -Decimals 0
                             $LocalizedData.Processed = '{0} / {1}' -f (ConvertTo-HvSize $Job.BytesProcessed), (ConvertTo-HvSize $Job.BytesTotal)
                         }
@@ -304,7 +304,7 @@
                 $Faults = @($S2DData.Faults | Where-Object { $_ })
                 $FaultObj = @(foreach ($Fault in $Faults) {
                         [PSCustomObject][ordered]@{
-                            $LocalizedData.FaultSeverity = ConvertTo-HvDisplayValue $Fault.Severity
+                            $LocalizedData.FaultSeverity = ConvertTo-HvDisplayValue $Fault.Severity -Label
                             $LocalizedData.FaultType = ConvertTo-HvDisplayValue ($Fault.FaultType -replace '^Microsoft\.Health\.FaultType\.', '')
                             $LocalizedData.FaultObject = ConvertTo-HvDisplayValue $Fault.Object
                             $LocalizedData.FaultReason = ConvertTo-HvDisplayValue $Fault.Reason
@@ -350,7 +350,7 @@
 
                 $ShowJobCheck = ($Healthcheck.StorageS2D.StorageJobs -and @($Jobs | Where-Object { $_.JobState -eq 'Running' }).Count -gt 0)
                 if ($ShowJobCheck) {
-                    $JobObj | Where-Object { $_.$($LocalizedData.JobState) -eq 'Running' } |
+                    $JobObj | Where-Object { $_.$($LocalizedData.JobState) -eq (ConvertTo-HvDisplayValue 'Running' -Label) } |
                         Set-Style -Style Warning -Property $LocalizedData.JobState
                 }
 

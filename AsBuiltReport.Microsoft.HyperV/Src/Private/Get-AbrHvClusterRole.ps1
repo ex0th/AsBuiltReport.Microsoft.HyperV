@@ -71,7 +71,7 @@
                             $LocalizedData.RoleName = $Role.Name
                             $LocalizedData.RoleType = $(if ($TypeLabel) { $TypeLabel } else { ConvertTo-HvDisplayValue $Role.GroupType })
                             $LocalizedData.OwnerNode = ConvertTo-HvDisplayValue $Role.OwnerNode
-                            $LocalizedData.State = ConvertTo-HvDisplayValue $Role.State
+                            $LocalizedData.State = ConvertTo-HvDisplayValue $Role.State -Label
                             $LocalizedData.Priority = $(if ($PriorityLabel) { $PriorityLabel } else { ConvertTo-HvDisplayValue $Role.PriorityKey })
                             $LocalizedData.PreferredOwners = $(if (@($Group.PreferredOwners).Count -gt 0) {
                                     ConvertTo-HvDisplayValue $Group.PreferredOwners

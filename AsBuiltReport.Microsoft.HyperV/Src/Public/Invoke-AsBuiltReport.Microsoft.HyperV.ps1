@@ -16,15 +16,23 @@
     .EXAMPLE
         PS C:\> New-AsBuiltReport -Report Microsoft.HyperV -Target 'cluster01.example.com' -Credential $Credential -Format Html,Word -OutputFolderPath 'C:\Reports'
 
+    .EXAMPLE
+        PS C:\> New-AsBuiltReport -Report Microsoft.HyperV -Target 'cluster01.example.com' -UseInteractiveAuth -Format Html,Word -OutputFolderPath 'C:\Reports'
+
+        Uses the account of the current session (Kerberos) instead of a credential.
+
     .LINK
         https://github.com/AsBuiltReport/AsBuiltReport.Microsoft.HyperV
     #>
 
-    # Do not remove or add to these parameters
+    # Target and Credential are the parameters of the AsBuiltReport template.
+    # New-AsBuiltReport -UseInteractiveAuth passes UseInteractiveAuth instead of a credential:
+    # the sessions then use the account of the current session (Kerberos, no password needed).
     [CmdletBinding()]
     param (
         [String[]] $Target,
-        [PSCredential] $Credential
+        [PSCredential] $Credential,
+        [Switch] $UseInteractiveAuth
     )
 
     # Display report module information using Core function
@@ -47,6 +55,8 @@
     }
     if ($Credential) {
         $ConnectParams['Credential'] = $Credential
+    } elseif ($UseInteractiveAuth) {
+        Write-PScriboMessage ($LocalizedData.CurrentUser -f [System.Security.Principal.WindowsIdentity]::GetCurrent().Name)
     }
     $StorageTopology = @($Options.StorageTopology | Where-Object { $_ })
     if ($StorageTopology.Count -eq 0) {
@@ -175,6 +185,8 @@
                 Get-AbrHvStorageS2D
                 # Shared block storage: iSCSI, Fibre Channel, MPIO, cluster disks (only for these topologies)
                 Get-AbrHvStorage3Tier
+                # SMB 3 storage: shares used by virtual machines, SMB Multichannel and SMB Direct (only for SMB)
+                Get-AbrHvStorageSMB
 
                 # Node-to-node comparison (clusters with two or more reachable nodes)
                 Get-AbrHvConsistency
@@ -185,8 +197,6 @@
                 # Every health check finding of the sections above as one table (health checks enabled only)
                 Get-AbrHvHealthCheckSummary
 
-                # Planned sections (see README roadmap):
-                # Storage: SMB shares, SMB Multichannel, SMB Direct
             }
             #endregion Report Sections
         } catch {

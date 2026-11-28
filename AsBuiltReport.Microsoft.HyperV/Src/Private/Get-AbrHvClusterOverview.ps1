@@ -120,7 +120,7 @@
                     $ClusterObj[$LocalizedData.SameSubnetThreshold] = ConvertTo-HvDisplayValue $ClusterData.SameSubnetThreshold
                     $ClusterObj[$LocalizedData.CrossSubnetDelay] = ConvertTo-HvDisplayValue $ClusterData.CrossSubnetDelay
                     $ClusterObj[$LocalizedData.CrossSubnetThreshold] = ConvertTo-HvDisplayValue $ClusterData.CrossSubnetThreshold
-                    $ClusterObj[$LocalizedData.ResiliencyLevel] = ConvertTo-HvDisplayValue $ClusterData.ResiliencyLevel
+                    $ClusterObj[$LocalizedData.ResiliencyLevel] = ConvertTo-HvDisplayValue $ClusterData.ResiliencyLevel -Label
                     $ClusterObj[$LocalizedData.ResiliencyPeriod] = ConvertTo-HvDisplayValue $ClusterData.ResiliencyDefaultPeriod
                     $ClusterObj[$LocalizedData.QuarantineThreshold] = ConvertTo-HvDisplayValue $ClusterData.QuarantineThreshold
                     $ClusterObj[$LocalizedData.QuarantineDuration] = ConvertTo-HvDisplayValue $ClusterData.QuarantineDuration
@@ -149,14 +149,14 @@
                         $Model = ('{0} {1}' -f $Node.Manufacturer, $Node.Model).Trim()
                         $InObj = [ordered]@{
                             $LocalizedData.NodeName = $Node.Name
-                            $LocalizedData.State = $Node.State
-                            $LocalizedData.DrainStatus = ConvertTo-HvDisplayValue $Node.DrainStatus
+                            $LocalizedData.State = ConvertTo-HvDisplayValue $Node.State -Label
+                            $LocalizedData.DrainStatus = ConvertTo-HvDisplayValue $Node.DrainStatus -Label
                             $LocalizedData.OSBuild = ConvertTo-HvDisplayValue $Build.Build
                             $LocalizedData.Model = ConvertTo-HvDisplayValue $Model
                         }
                         if ($InfoLevel.Cluster -ge 2) {
                             $InObj[$LocalizedData.NodeId] = ConvertTo-HvDisplayValue $Node.Id
-                            $InObj[$LocalizedData.StatusInformation] = ConvertTo-HvDisplayValue $Node.StatusInformation
+                            $InObj[$LocalizedData.StatusInformation] = ConvertTo-HvDisplayValue $Node.StatusInformation -Label
                             $InObj[$LocalizedData.FaultDomain] = ConvertTo-HvDisplayValue $Node.FaultDomain
                             $InObj[$LocalizedData.OSVersion] = ConvertTo-HvDisplayValue $Build.Caption
                             $InObj[$LocalizedData.SerialNumber] = ConvertTo-HvDisplayValue $Node.SerialNumber
@@ -169,11 +169,16 @@
                 #endregion Node objects
 
                 #region Health checks
-                $NodesNotUp = @($NodeObj | Where-Object { $_.$($LocalizedData.State) -ne 'Up' })
+                # The state column shows the translated value, so compare with the translated states.
+                $StateLabel = @{}
+                foreach ($Name in 'Up', 'Down', 'Paused', 'Joining', 'Unknown') {
+                    $StateLabel[$Name] = ConvertTo-HvDisplayValue $Name -Label
+                }
+                $NodesNotUp = @($NodeObj | Where-Object { $_.$($LocalizedData.State) -ne $StateLabel['Up'] })
                 $NodesOtherBuild = @($NodeObj | Where-Object { $ReferenceBuild -and $_.$($LocalizedData.OSBuild) -ne '--' -and $_.$($LocalizedData.OSBuild) -ne $ReferenceBuild })
                 if ($Healthcheck.Cluster.NodeState) {
-                    $NodeObj | Where-Object { $_.$($LocalizedData.State) -eq 'Down' } | Set-Style -Style Critical -Property $LocalizedData.State
-                    $NodeObj | Where-Object { @('Paused', 'Joining', 'Unknown') -contains $_.$($LocalizedData.State) } | Set-Style -Style Warning -Property $LocalizedData.State
+                    $NodeObj | Where-Object { $_.$($LocalizedData.State) -eq $StateLabel['Down'] } | Set-Style -Style Critical -Property $LocalizedData.State
+                    $NodeObj | Where-Object { @($StateLabel['Paused'], $StateLabel['Joining'], $StateLabel['Unknown']) -contains $_.$($LocalizedData.State) } | Set-Style -Style Warning -Property $LocalizedData.State
                 }
                 if ($Healthcheck.Cluster.NodeOSBuildConsistency) {
                     $NodesOtherBuild | Set-Style -Style Warning -Property $LocalizedData.OSBuild

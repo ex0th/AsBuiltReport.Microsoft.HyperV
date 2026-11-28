@@ -141,7 +141,7 @@
                 $VoteObj = foreach ($Node in @($QuorumData.Nodes | Sort-Object -Property Name)) {
                     [PSCustomObject][ordered]@{
                         $LocalizedData.NodeName = $Node.Name
-                        $LocalizedData.State = $Node.State
+                        $LocalizedData.State = ConvertTo-HvDisplayValue $Node.State -Label
                         $LocalizedData.AssignedVote = ConvertTo-HvDisplayValue ([int]$Node.NodeWeight -eq 1)
                         $LocalizedData.CurrentVote = ConvertTo-HvDisplayValue ([int]$Node.DynamicWeight -eq 1)
                     }
