@@ -54,6 +54,20 @@
                         AutoBalancerLevel = [string]$Cluster.AutoBalancerLevel
                         BlockCacheSize = $Cluster.BlockCacheSize
                         SharedVolumesRoot = [string]$Cluster.SharedVolumesRoot
+                        # IP addresses of the cluster name: IP resources of the core cluster group
+                        Addresses = @(Get-ClusterGroup -ErrorAction SilentlyContinue | Where-Object { [string]$_.GroupType -eq 'Cluster' } |
+                                Get-ClusterResource -ErrorAction SilentlyContinue |
+                                Where-Object { @('IP Address', 'IPv6 Address') -contains [string]$_.ResourceType.Name } | ForEach-Object {
+                                    $Parameter = @{}
+                                    $_ | Get-ClusterParameter -ErrorAction SilentlyContinue | ForEach-Object { $Parameter[[string]$_.Name] = $_.Value }
+                                    [PSCustomObject]@{
+                                        Address = [string]$Parameter['Address']
+                                        SubnetMask = [string]$Parameter['SubnetMask']
+                                        PrefixLength = [string]$Parameter['PrefixLength']
+                                        EnableDhcp = ($Parameter['EnableDhcp'] -eq 1)
+                                        State = [string]$_.State
+                                    }
+                                })
                         Nodes = @(Get-ClusterNode -ErrorAction Stop | ForEach-Object {
                                 [PSCustomObject]@{
                                     Name = [string]$_.Name
@@ -103,6 +117,16 @@
                     $LocalizedData.ClusterName = $ClusterData.Name
                     $LocalizedData.Domain = $ClusterData.Domain
                     $LocalizedData.Fqdn = ('{0}.{1}' -f $ClusterData.Name, $ClusterData.Domain).ToLowerInvariant()
+                    $LocalizedData.IPAddresses = ConvertTo-HvDisplayValue @(Format-HvClusterAddress -DhcpLabel $LocalizedData.Dhcp -Address @($ClusterData.Addresses | Where-Object { $_ } | ForEach-Object {
+                                [PSCustomObject]@{
+                                    Address = $_.Address
+                                    SubnetMask = $_.SubnetMask
+                                    PrefixLength = $_.PrefixLength
+                                    EnableDhcp = $_.EnableDhcp
+                                    Online = ($_.State -eq 'Online')
+                                    StateLabel = ConvertTo-HvDisplayValue $_.State -Label
+                                }
+                            }))
                     $LocalizedData.Description = ConvertTo-HvDisplayValue $ClusterData.Description
                     $LocalizedData.NodeCount = @($ClusterData.Nodes).Count
                     $LocalizedData.CsvCount = $ClusterData.CsvCount

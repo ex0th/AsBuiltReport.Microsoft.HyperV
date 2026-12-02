@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ##### This project is community maintained and has no sponsorship from Microsoft, its employees or any of its affiliates.
 
+## [0.4.0] - 2026-12-02
+
+### Added
+
+- Cluster configuration shows the IP addresses of the cluster name (IP resources of the core cluster group) with prefix length, marked as DHCP or with their state when not online; multi-subnet clusters list one address per subnet
+
 ## [0.3.0] - 2026-11-28
 
 ### Added
