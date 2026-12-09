@@ -10,7 +10,7 @@
         Version:        0.1.0
         Author:         Silas Süßmilch
         Twitter:        @AsBuiltReport
-        Github:         AsBuiltReport
+        Github:         ex0th
         Credits:        Iain Brighton (@iainbrighton) - PScribo module
 
     .EXAMPLE
