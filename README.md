@@ -60,7 +60,7 @@ The Microsoft Hyper-V As Built Report supports the following versions;
 - Azure Local (formerly Azure Stack HCI)
 
 > [!NOTE]
-> Version 0.4.1 is an early development release and has only been tested against a few clusters.
+> Version 0.4.2 is an early development release and has only been tested against a few clusters.
 
 ### PowerShell
 This report is compatible with the following PowerShell versions;
@@ -211,7 +211,7 @@ The **Options** schema allows certain options within the report to be toggled on
 
 | Sub-Schema          | Setting                                                   | Default   | Description |
 |---------------------|-----------------------------------------------------------|-----------|-------------|
-| WinRMAuthentication | Default / Kerberos / Negotiate                            | Negotiate | Authentication used for all WinRM sessions |
+| WinRMAuthentication | Default / Kerberos / Negotiate                            | Negotiate | Authentication used for all WinRM sessions. Without a credential (`-UseInteractiveAuth`), Negotiate is used as Default so WinRM picks Kerberos and no TrustedHosts entry is needed |
 | WinRMUseSSL         | true / false                                              | false     | Use WinRM over HTTPS |
 | WinRMPort           | 0 / port number                                           | 0         | WinRM port, 0 uses the default port |
 | StorageTopology     | Auto / S2D / iSCSI / FibreChannel / SharedSAS / SMB / Local | Auto    | Overrides the detected storage topology. Several values can be combined. |

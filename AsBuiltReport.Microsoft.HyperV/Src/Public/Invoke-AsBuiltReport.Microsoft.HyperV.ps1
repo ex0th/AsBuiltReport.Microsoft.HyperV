@@ -55,8 +55,16 @@
     }
     if ($Credential) {
         $ConnectParams['Credential'] = $Credential
-    } elseif ($UseInteractiveAuth) {
-        Write-PScriboMessage ($LocalizedData.CurrentUser -f [System.Security.Principal.WindowsIdentity]::GetCurrent().Name)
+    } else {
+        # Without a credential, an explicit Negotiate makes the WinRM client demand TrustedHosts or
+        # AllowImplicitCredsForNegotiate, even for domain members. Default lets WinRM use Kerberos for the
+        # current identity, so no client setting has to be changed.
+        if ($ConnectParams['Authentication'] -eq 'Negotiate') {
+            $ConnectParams['Authentication'] = 'Default'
+        }
+        if ($UseInteractiveAuth) {
+            Write-PScriboMessage ($LocalizedData.CurrentUser -f [System.Security.Principal.WindowsIdentity]::GetCurrent().Name)
+        }
     }
     $StorageTopology = @($Options.StorageTopology | Where-Object { $_ })
     if ($StorageTopology.Count -eq 0) {

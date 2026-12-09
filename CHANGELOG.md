@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ##### This project is community maintained and has no sponsorship from Microsoft, its employees or any of its affiliates.
 
+## [0.4.2] - 2026-12-09
+
+### Fixed
+
+- With `-UseInteractiveAuth` the WinRM sessions failed on domain-joined admin machines with "Default credentials with Negotiate over HTTP can be used only if the target machine is part of the TrustedHosts list". Without a credential the module now uses `Default` authentication instead of `Negotiate`, so WinRM uses Kerberos for the current identity and no client setting has to change
+
 ## [0.4.1] - 2026-12-09
 
 ### Fixed
