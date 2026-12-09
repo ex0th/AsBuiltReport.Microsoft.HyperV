@@ -200,7 +200,12 @@
             }
             #endregion Report Sections
         } catch {
-            Write-PScriboMessage -IsWarning ($LocalizedData.TargetFailed -f $System, $_.Exception.Message)
+            $FailedMessage = ($LocalizedData.TargetFailed -f $System, $_.Exception.Message)
+            Write-PScriboMessage -IsWarning $FailedMessage
+            # Name the reason in the report as well, so a failed target does not result in an empty document.
+            Section -Style Heading1 $System.ToLowerInvariant() {
+                Paragraph $FailedMessage
+            }
         } finally {
             $OpenSessions = @(@($TargetSession) + @($script:HvNodeSessions.Values) | Where-Object { $_ } | Sort-Object -Property Id -Unique)
             foreach ($OpenSession in $OpenSessions) {

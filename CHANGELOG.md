@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ##### This project is community maintained and has no sponsorship from Microsoft, its employees or any of its affiliates.
 
+## [0.4.1] - 2026-12-09
+
+### Fixed
+
+- A target that cannot be documented (connection or discovery failure) is now named in the report with the reason, instead of exporting an empty document with only the warning on the console
+
 ## [0.4.0] - 2026-12-02
 
 ### Added
