@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ##### This project is community maintained and has no sponsorship from Microsoft, its employees or any of its affiliates.
 
+## [0.4.4] - 2026-12-10
+
+### Added
+
+- Boot storage per host (InfoLevel Host 2): boot and system disk with number, model, bus type, size, partition style, firmware and health, plus its volumes with file system, size and free space
+
 ## [0.4.3] - 2026-12-10
 
 ### Added

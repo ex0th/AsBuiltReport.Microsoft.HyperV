@@ -90,6 +90,28 @@
                                         DriverProvider = [string]$_.DriverProvider
                                     }
                                 })
+                            BootStorage = @(Get-Disk -ErrorAction SilentlyContinue | Where-Object { $_.IsBoot -or $_.IsSystem } | Sort-Object -Property Number | ForEach-Object {
+                                    $Disk = $_
+                                    $Physical = Get-PhysicalDisk -ErrorAction SilentlyContinue | Where-Object { [string]$_.DeviceId -eq [string]$Disk.Number } | Select-Object -First 1
+                                    [PSCustomObject]@{
+                                        Number = [string]$Disk.Number
+                                        Model = ([string]$Disk.FriendlyName).Trim()
+                                        BusType = [string]$Disk.BusType
+                                        Size = [double]$Disk.Size
+                                        PartitionStyle = [string]$Disk.PartitionStyle
+                                        Firmware = (([string]$Physical.FirmwareVersion) -replace '[^\x20-\x7E]', '').Trim()
+                                        Health = [string]$Disk.HealthStatus
+                                        Volumes = @($Disk | Get-Partition -ErrorAction SilentlyContinue | Get-Volume -ErrorAction SilentlyContinue |
+                                                Where-Object { $_.DriveLetter } | Sort-Object -Property DriveLetter | ForEach-Object {
+                                                    [PSCustomObject]@{
+                                                        DriveLetter = [string]$_.DriveLetter
+                                                        FileSystem = [string]$_.FileSystem
+                                                        Size = [double]$_.Size
+                                                        Free = [double]$_.SizeRemaining
+                                                    }
+                                                })
+                                    }
+                                })
                             SchedulerType = $(if ($SchedulerEvent) { [string]$SchedulerEvent.Properties[0].Value } elseif ($SchedulerBoot) { $SchedulerBoot } else { $null })
                             SchedulerSource = $(if ($SchedulerEvent) { 'Event' } elseif ($SchedulerBoot) { 'BootConfiguration' } else { 'Default' })
                             OsBuild = [int][Environment]::OSVersion.Version.Build
@@ -152,7 +174,25 @@
                 $HardwareObj = @()
                 $ProcessorObj = @()
                 $DriverObj = @()
+                $BootObj = @()
                 if ($InfoLevel.Host -ge 2) {
+                    $BootObj = @(foreach ($HostItem in $HostData) {
+                            foreach ($Disk in @($HostItem.BootStorage | Where-Object { $_ })) {
+                                [PSCustomObject][ordered]@{
+                                    $LocalizedData.HostName = $HostItem.NodeName
+                                    $LocalizedData.DiskNumber = ConvertTo-HvDisplayValue $Disk.Number
+                                    $LocalizedData.Model = ConvertTo-HvDisplayValue $Disk.Model
+                                    $LocalizedData.BusType = ConvertTo-HvDisplayValue $Disk.BusType
+                                    $LocalizedData.DiskSize = ConvertTo-HvSize $Disk.Size
+                                    $LocalizedData.PartitionStyle = ConvertTo-HvDisplayValue $Disk.PartitionStyle
+                                    $LocalizedData.DiskFirmware = ConvertTo-HvDisplayValue $Disk.Firmware
+                                    $LocalizedData.DiskHealth = ConvertTo-HvDisplayValue $Disk.Health
+                                    $LocalizedData.Volumes = ConvertTo-HvDisplayValue ((@($Disk.Volumes | Where-Object { $_ } | ForEach-Object {
+                                                    $LocalizedData.VolumeFormat -f $_.DriveLetter, $_.FileSystem, (ConvertTo-HvSize $_.Size), (ConvertTo-HvSize $_.Free)
+                                                })) -join '; ')
+                                }
+                            }
+                        })
                     $HardwareObj = @(foreach ($HostItem in $HostData) {
                             [PSCustomObject][ordered]@{
                                 $LocalizedData.HostName = $HostItem.NodeName
@@ -268,6 +308,22 @@
                                 $TableParams['Caption'] = "- $($TableParams.Name)"
                             }
                             $ProcessorObj | Table @TableParams
+                        }
+                    }
+
+                    if ($BootObj.Count -gt 0) {
+                        Section -Style Heading3 $LocalizedData.HeadingBootStorage {
+                            Paragraph $LocalizedData.ParagraphBootStorage
+                            BlankLine
+                            $TableParams = @{
+                                Name = "$($LocalizedData.TableBootStorage) - $HvObjectName"
+                                List = $false
+                                ColumnWidths = 13, 6, 13, 8, 9, 9, 9, 9, 24
+                            }
+                            if ($Report.ShowTableCaptions) {
+                                $TableParams['Caption'] = "- $($TableParams.Name)"
+                            }
+                            $BootObj | Table @TableParams
                         }
                     }
 
