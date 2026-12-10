@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ##### This project is community maintained and has no sponsorship from Microsoft, its employees or any of its affiliates.
 
+## [0.4.3] - 2026-12-10
+
+### Added
+
+- Host virtual network adapters show the IPv4 MTU of the interface
+
+### Fixed
+
+- Hypervisor scheduler showed "Unknown" when the boot event had already been overwritten (long uptime). The module now reads an explicit boot setting (bcdedit) and otherwise shows the Windows default of the build, marked as such
+- RDMA type of physical adapters is only shown for adapters with RDMA enabled; it is a driver setting that also exists on disabled adapters
+- Non-printable characters are removed from disk firmware versions
+
 ## [0.4.2] - 2026-12-09
 
 ### Fixed

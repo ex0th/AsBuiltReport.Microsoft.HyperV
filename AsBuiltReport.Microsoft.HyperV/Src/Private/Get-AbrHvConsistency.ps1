@@ -121,7 +121,7 @@
                                 Get-PhysicalDisk -ErrorAction SilentlyContinue)
                         foreach ($ModelGroup in @($LocalDisks | Group-Object -Property { ([string]$_.Model).Trim() } | Sort-Object -Property Name)) {
                             $Storage.Add((& $NewItem "Firmware|$($ModelGroup.Name)" ((@($ModelGroup.Group | ForEach-Object {
-                                                    ([string]$_.FirmwareVersion).Trim()
+                                                    (([string]$_.FirmwareVersion) -replace '[^\x20-\x7E]', '').Trim()
                                                 } | Sort-Object -Unique)) -join ', ')))
                         }
                         if (Get-Command -Name 'Get-IscsiSession' -ErrorAction SilentlyContinue) {

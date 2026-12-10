@@ -83,6 +83,8 @@
                                     RdmaEnabled = $(if ($Rdma) { [string][bool]$Rdma.Enabled } else { '' })
                                     IPAddresses = [string[]]@(Get-NetIPAddress -InterfaceAlias $Alias -AddressFamily IPv4 -ErrorAction SilentlyContinue |
                                             ForEach-Object { '{0}/{1}' -f $_.IPAddress, $_.PrefixLength })
+                                    Mtu = [string](Get-NetIPInterface -InterfaceAlias $Alias -AddressFamily IPv4 -ErrorAction SilentlyContinue |
+                                            Select-Object -First 1).NlMtu
                                 }
                             })
 
@@ -264,6 +266,7 @@
                                         default { ConvertTo-HvDisplayValue $Vnic.VlanMode }
                                     })
                                 $LocalizedData.IPAddress = ConvertTo-HvDisplayValue $Vnic.IPAddresses
+                                $LocalizedData.Mtu = ConvertTo-HvDisplayValue $Vnic.Mtu
                                 $LocalizedData.Rdma = & $FormatRdma $Vnic
                                 $LocalizedData.MappedAdapter = ConvertTo-HvDisplayValue $Vnic.MappedAdapter
                             }
@@ -276,7 +279,9 @@
 
                 $AdapterObj = @(foreach ($HostItem in $NetworkData) {
                         foreach ($Adapter in @($HostItem.Adapters | Sort-Object -Property Name)) {
-                            $TypeLabel = if ($Adapter.RdmaType) { $LocalizedData["RdmaTechnology$($Adapter.RdmaType)"] }
+                            # The RDMA technology is a driver setting that exists even with RDMA disabled; show it only for enabled adapters.
+                            $RdmaOn = ([string]$Adapter.RdmaEnabled -eq 'True')
+                            $TypeLabel = if ($RdmaOn -and $Adapter.RdmaType) { $LocalizedData["RdmaTechnology$($Adapter.RdmaType)"] }
                             $InObj = [ordered]@{
                                 $LocalizedData.HostName = $HostItem.NodeName
                                 $LocalizedData.AdapterName = $Adapter.Name
@@ -284,7 +289,7 @@
                                 $LocalizedData.LinkSpeed = ConvertTo-HvDisplayValue $Adapter.LinkSpeed
                                 $LocalizedData.Status = ConvertTo-HvDisplayValue $Adapter.Status -Label
                                 $LocalizedData.Rdma = & $FormatRdma $Adapter
-                                $LocalizedData.RdmaType = $(if ($TypeLabel) { $TypeLabel } else { ConvertTo-HvDisplayValue $Adapter.RdmaType })
+                                $LocalizedData.RdmaType = $(if ($TypeLabel) { $TypeLabel } elseif ($RdmaOn) { ConvertTo-HvDisplayValue $Adapter.RdmaType } else { '--' })
                                 $LocalizedData.JumboPacket = ConvertTo-HvDisplayValue $Adapter.JumboPacket
                             }
                             if ($InfoLevel.Networking -ge 2) {
@@ -466,9 +471,9 @@
                                 List = $false
                             }
                             if ($InfoLevel.Networking -ge 2) {
-                                $TableParams['ColumnWidths'] = 13, 14, 13, 8, 17, 9, 14, 12
+                                $TableParams['ColumnWidths'] = 12, 13, 12, 7, 16, 7, 8, 13, 12
                             } else {
-                                $TableParams['ColumnWidths'] = 14, 15, 14, 9, 20, 10, 18
+                                $TableParams['ColumnWidths'] = 13, 14, 13, 8, 19, 7, 9, 17
                             }
                             if ($Report.ShowTableCaptions) {
                                 $TableParams['Caption'] = "- $($TableParams.Name)"

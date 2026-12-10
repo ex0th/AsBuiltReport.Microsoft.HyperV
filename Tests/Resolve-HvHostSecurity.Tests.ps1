@@ -34,6 +34,29 @@ Describe 'Resolve-HvHostSecurity' {
         (Resolve-HvHostSecurity -HostSetting (New-TestHostSetting -SchedulerType $Type)).SchedulerKey | Should -Be $Expected
     }
 
+    It 'maps the boot configuration name <Name> to <Expected>' -TestCases @(
+        @{ Name = 'Core'; Expected = 'Core' }
+        @{ Name = 'Classic'; Expected = 'Classic' }
+        @{ Name = 'Root'; Expected = 'Root' }
+    ) {
+        param ($Name, $Expected)
+        (Resolve-HvHostSecurity -HostSetting (New-TestHostSetting -SchedulerType $Name)).SchedulerKey | Should -Be $Expected
+    }
+
+    It 'falls back to the Windows default of build <Build> without event and boot setting' -TestCases @(
+        @{ Build = 26100; Expected = 'CoreDefault' }
+        @{ Build = 17763; Expected = 'CoreDefault' }
+        @{ Build = 14393; Expected = 'ClassicDefault' }
+    ) {
+        param ($Build, $Expected)
+        $Setting = New-TestHostSetting -SchedulerType $null
+        $Setting | Add-Member -NotePropertyName SchedulerSource -NotePropertyValue 'Default'
+        $Setting | Add-Member -NotePropertyName OsBuild -NotePropertyValue $Build
+        $Result = Resolve-HvHostSecurity -HostSetting $Setting
+        $Result.SchedulerKey | Should -Be $Expected
+        $Result.Findings | Should -Not -Contain 'ClassicScheduler'
+    }
+
     It 'flags only the classic scheduler with SMT' {
         (Resolve-HvHostSecurity -HostSetting (New-TestHostSetting -SchedulerType '2')).Findings | Should -Contain 'ClassicScheduler'
         (Resolve-HvHostSecurity -HostSetting (New-TestHostSetting -SchedulerType '1')).Findings | Should -Not -Contain 'ClassicScheduler'

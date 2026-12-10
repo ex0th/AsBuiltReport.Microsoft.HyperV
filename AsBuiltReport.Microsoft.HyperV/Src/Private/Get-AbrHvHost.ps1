@@ -41,6 +41,13 @@
                             ProviderName = 'Microsoft-Windows-Hyper-V-Hypervisor'
                             Id = 2
                         } -MaxEvents 1 -ErrorAction SilentlyContinue
+                        # Fallbacks when the boot event has been overwritten (long uptime): an explicit boot setting,
+                        # otherwise the Windows default of the build (core scheduler since Windows Server 2019).
+                        $SchedulerBoot = $null
+                        if (-not $SchedulerEvent) {
+                            $BcdLine = @(& bcdedit.exe /enum '{current}' 2>$null) | Where-Object { $_ -match '^\s*hypervisorschedulertype\s+(\S+)' } | Select-Object -First 1
+                            if ($BcdLine -and $BcdLine -match '^\s*hypervisorschedulertype\s+(\S+)') { $SchedulerBoot = [string]$Matches[1] }
+                        }
                         $DeviceGuard = Get-CimInstance -Namespace 'root\Microsoft\Windows\DeviceGuard' -ClassName 'Win32_DeviceGuard' -ErrorAction SilentlyContinue
                         $SecureBootState = Get-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\SecureBoot\State' -ErrorAction SilentlyContinue
                         $Tpm = Get-CimInstance -Namespace 'root\cimv2\Security\MicrosoftTpm' -ClassName 'Win32_Tpm' -ErrorAction SilentlyContinue
@@ -83,7 +90,9 @@
                                         DriverProvider = [string]$_.DriverProvider
                                     }
                                 })
-                            SchedulerType =$(if ($SchedulerEvent) { [string]$SchedulerEvent.Properties[0].Value } else { $null })
+                            SchedulerType = $(if ($SchedulerEvent) { [string]$SchedulerEvent.Properties[0].Value } elseif ($SchedulerBoot) { $SchedulerBoot } else { $null })
+                            SchedulerSource = $(if ($SchedulerEvent) { 'Event' } elseif ($SchedulerBoot) { 'BootConfiguration' } else { 'Default' })
+                            OsBuild = [int][Environment]::OSVersion.Version.Build
                             VbsStatus = $(if ($DeviceGuard) { [string]$DeviceGuard.VirtualizationBasedSecurityStatus } else { $null })
                             SecurityServicesRunning = [string[]]@($DeviceGuard.SecurityServicesRunning | ForEach-Object { [string]$_ })
                             SecureBoot = $(if ($SecureBootState) { [string]$SecureBootState.UEFISecureBootEnabled } else { $null })

@@ -919,7 +919,9 @@ function Resolve-HvHostSecurity {
         VbsStatus and SecurityServicesRunning (Win32_DeviceGuard), SecureBoot (UEFISecureBootEnabled, $null
         when the registry value is missing).
 
-        SchedulerKey: ClassicNoSmt (1), Classic (2), Core (3), Root (4), Unknown
+        SchedulerKey: ClassicNoSmt (1), Classic (2), Core (3), Root (4), Unknown. Names from the boot configuration
+        (Classic, Core, Root) are accepted as well. Without event and boot setting (SchedulerSource Default) the
+        Windows default applies: CoreDefault from build 17763 (Windows Server 2019), ClassicDefault before.
         VbsKey: Off (0), Configured (1, enabled but not running), Running (2), Unknown
         ServiceKeys: CredentialGuard, Hvci, SystemGuard, SmmProtection, KernelShadowStack, Hvpt, Service<n>
         SecureBootKey: On, Off, Unknown
@@ -941,10 +943,13 @@ function Resolve-HvHostSecurity {
 
     $SchedulerKey = switch ([string]$HostSetting.SchedulerType) {
         '1' { 'ClassicNoSmt' }
-        '2' { 'Classic' }
-        '3' { 'Core' }
-        '4' { 'Root' }
+        { $_ -in '2', 'Classic' } { 'Classic'; break }
+        { $_ -in '3', 'Core' } { 'Core'; break }
+        { $_ -in '4', 'Root' } { 'Root'; break }
         default { 'Unknown' }
+    }
+    if ($SchedulerKey -eq 'Unknown' -and [string]$HostSetting.SchedulerSource -eq 'Default' -and [int]$HostSetting.OsBuild -gt 0) {
+        $SchedulerKey = $(if ([int]$HostSetting.OsBuild -ge 17763) { 'CoreDefault' } else { 'ClassicDefault' })
     }
     $VbsKey = switch ([string]$HostSetting.VbsStatus) {
         '0' { 'Off' }

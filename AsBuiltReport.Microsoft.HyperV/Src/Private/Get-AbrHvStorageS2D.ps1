@@ -92,7 +92,7 @@
                                                 BusType = [string]$_.BusType
                                                 Size = [double]$_.Size
                                                 Usage = [string]$_.Usage
-                                                FirmwareVersion = [string]$_.FirmwareVersion
+                                                FirmwareVersion = (([string]$_.FirmwareVersion) -replace '[^\x20-\x7E]', '').Trim()
                                                 HealthStatus = [string]$_.HealthStatus
                                                 OperationalStatus = [string](@($_.OperationalStatus) -join ', ')
                                             }
